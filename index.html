@@ -1,20 +1,435 @@
-<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Phoenix — S03 Pond wireframe v0.1</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#eee;color:#222;font:16px/1.4 Arial,sans-serif}main{max-width:440px;margin:auto;background:white;padding:12px;min-height:100vh}h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:16px 0 8px}p{margin:4px 0}.note{font-size:13px}.panel{border:1px solid #777;padding:10px;margin:8px 0;border-radius:6px}.reading{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}.value{font-size:23px;font-weight:bold;white-space:nowrap}.muted{color:#555;font-size:14px}.spark{display:block;width:85px;height:20px;margin-left:auto}.good{color:#185f35}.warning{color:#8b4b00}.actions{display:flex;gap:6px;flex-wrap:wrap}.control{display:grid;place-items:center;min-height:44px;border:1px solid #555;border-radius:4px;padding:6px;flex:1;text-align:center;background:#eee}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.nav span{border:1px solid #777;padding:8px 2px;text-align:center;font-size:14px}.chart{height:100px;border-left:1px solid #888;border-bottom:1px solid #888;width:100%}footer{font-size:13px;margin:16px 0;color:#444}
-</style></head><body><main>
-<p class="note">BẢN PHÁC THẢO v0.1 · Dữ liệu minh họa</p><h1>Ao nuôi 01</h1>
-<section class="panel"><strong class="warning">⚠ Cảnh báo</strong><p>Kết nối: Trực tuyến · Đo lúc 12:20</p><p>Kiểm tra cảnh báo độ pH.</p></section>
-<section class="panel reading"><div><strong>Nhiệt độ</strong><p class="good">Tốt · 1 phút trước</p><p class="muted">12:20 · Xu hướng 1h: ổn định</p></div><div class="value">27.5 °C<svg class="spark" viewBox="0 0 85 20" aria-label="Xu hướng 6 giờ minh họa"><path d="M0 12 L15 8 L30 11 L45 7 L60 9 L85 8" fill="none" stroke="#555" stroke-width="2"/></svg></div></section>
-<section class="panel reading"><div><strong>Độ pH</strong><p class="warning">Cảnh báo · 1 phút trước</p><p class="muted">12:20 · Xu hướng 1h: giảm</p></div><div class="value">6.2 pH<svg class="spark" viewBox="0 0 85 20" aria-label="Xu hướng 6 giờ minh họa"><path d="M0 3 L15 5 L30 4 L45 9 L60 12 L85 17" fill="none" stroke="#555" stroke-width="2"/></svg></div></section>
-<section class="panel reading"><div><strong>Độ đục tương đối</strong><p class="good">Tốt · 1 phút trước</p><p class="muted">12:20 · Xu hướng 1h: ổn định</p></div><div class="value">20 / 100<svg class="spark" viewBox="0 0 85 20" aria-label="Xu hướng 6 giờ minh họa"><path d="M0 12 L15 10 L30 14 L45 11 L60 12 L85 11" fill="none" stroke="#555" stroke-width="2"/></svg></div></section>
-<section class="panel"><h2 style="margin-top:0">Máy sục khí</h2><p>Chế độ: Tự động</p><p>Yêu cầu đầu ra: Tắt · Nguồn: lịch tự động</p><p>Phản hồi ngắt vật lý: Chưa xác định</p><p>Trạng thái động cơ: Chưa xác minh</p><p>Hết hạn điều khiển tay: —</p><div class="actions"><span class="control">Bật</span><span class="control">Tắt</span><span class="control">Tự động</span></div><p class="muted">Vùng điều khiển minh họa, chưa gửi lệnh.</p></section>
-<section class="panel"><h2 style="margin-top:0">Lịch sử — độ pH</h2><div class="actions"><span class="control">24 giờ</span><span class="control">7 ngày</span><span class="control">30 ngày</span></div><svg class="chart" viewBox="0 0 300 100" role="img" aria-label="Biểu đồ giả lập có khoảng trống"><rect x="0" y="20" width="300" height="45" fill="#e5e5e5"/><path d="M0 36 L30 32 L60 44 L90 40 M125 45 L160 53 L210 60 L270 75 L300 82" fill="none" stroke="#333" stroke-width="2"/><path d="M0 65 H300 M0 20 H300" stroke="#777" stroke-dasharray="5 3"/></svg><p class="muted">Minh họa: dải giới hạn, khoảng trống. Cần ký hiệu đo thủ công, dữ liệu gửi bù và thời gian chưa đồng bộ.</p></section>
-<section class="panel"><h2 style="margin-top:0">Kết quả đo thủ công</h2><p>DO: Chưa có dữ liệu</p><p>TAN: Chưa có dữ liệu</p><p>NH₃-N (Tính toán): Chưa có dữ liệu</p><div class="control">Nhập kết quả đo</div></section>
-<section class="panel"><h2 style="margin-top:0">Cảnh báo đang mở (1)</h2><p>⚠ Độ pH · Cảnh báo · 12:20</p><div class="control">Xem chi tiết</div></section>
-<nav class="nav" aria-label="Điều hướng minh họa"><span>Tổng quan</span><span>Cảnh báo</span><span>Đo thủ công</span><span>Thêm</span></nav>
-<footer>Wireframe S03 — Phoenix / Task 4.2. Tất cả số liệu, trạng thái và giới hạn là giả lập; chưa kết nối phần cứng. Các nút chỉ là vị trí dự kiến, không hoạt động. Chưa kiểm thử theo UI-002/UI-005. Nhãn cần người bản ngữ duyệt.</footer>
-</main></body></html>
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Aqua Monitor — Phoenix S03 v0.3
+  </title>
+  <link href="style.css" rel="stylesheet"/>
+ </head>
+ <body>
+  <main class="stack">
+   <header>
+    <div class="row">
+     <span class="brand">
+      ◉ Aqua Monitor
+     </span>
+     <span class="tag" data-i18n="demoTag">
+      DEMO · v0.3
+     </span>
+     <button aria-label="Switch to Vietnamese" id="languageToggle" type="button">
+      VI
+     </button>
+    </div>
+    <div class="row">
+     <h1 data-i18n="pondName">
+      Pond 01
+     </h1>
+     <span class="good" id="connection">
+      ● Online
+     </span>
+    </div>
+   </header>
+   <section aria-live="polite" class="card status" id="pondStatus">
+    <strong class="warning" id="overall">
+     ⚠ Warning
+    </strong>
+    <p id="nextAction">
+     Check the pH alert.
+    </p>
+    <p class="muted" id="updated">
+     Measured at 12:20 · Sample data
+    </p>
+   </section>
+   <div aria-label="Automatic readings" class="stack readings" data-i18n-aria="automaticReadings">
+    <section class="card reading" id="temp">
+     <div>
+      <h2 data-i18n="temperature">
+       Temperature
+      </h2>
+      <p class="state good">
+       Good
+      </p>
+      <p class="meta age">
+       12:20 · 1 min ago
+      </p>
+      <p class="small muted trend" data-i18n="trendStable">
+       1 h: Stable
+      </p>
+     </div>
+     <div>
+      <div class="value">
+       <span class="number">
+        27.5
+       </span>
+       <span class="unit">
+        °C
+       </span>
+      </div>
+      <svg aria-label="Illustrative 6-hour trend" class="spark" data-i18n-aria="sparkLabel" role="img" viewbox="0 0 66 20">
+       <path d="M0 12 L15 8 L30 11 L45 7 L66 9" fill="none" stroke="#166534" stroke-width="2">
+       </path>
+      </svg>
+     </div>
+    </section>
+    <section class="card reading" id="ph">
+     <div>
+      <h2 data-i18n="ph">
+       pH
+      </h2>
+      <p class="state warning">
+       Warning
+      </p>
+      <p class="meta age">
+       12:20 · 1 min ago
+      </p>
+      <p class="small muted trend" data-i18n="trendFalling">
+       1 h: Falling
+      </p>
+     </div>
+     <div>
+      <div class="value">
+       <span class="number">
+        6.2
+       </span>
+       <span class="unit">
+        pH
+       </span>
+      </div>
+      <svg aria-label="Illustrative 6-hour trend" class="spark" data-i18n-aria="sparkLabel" role="img" viewbox="0 0 66 20">
+       <path d="M0 3 L15 5 L30 4 L45 12 L66 17" fill="none" stroke="#92400e" stroke-width="2">
+       </path>
+      </svg>
+     </div>
+    </section>
+    <section class="card reading" id="turb">
+     <div>
+      <h2 data-i18n="turbidity">
+       Relative turbidity
+      </h2>
+      <p class="state good">
+       Good
+      </p>
+      <p class="meta age">
+       12:20 · 1 min ago
+      </p>
+      <p class="small muted trend" data-i18n="trendStable">
+       1 h: Stable
+      </p>
+     </div>
+     <div>
+      <div class="value">
+       <span class="number">
+        20
+       </span>
+       <span class="unit">
+        / 100
+       </span>
+      </div>
+      <svg aria-label="Illustrative 6-hour trend" class="spark" data-i18n-aria="sparkLabel" role="img" viewbox="0 0 66 20">
+       <path d="M0 12 L15 10 L30 14 L45 11 L66 11" fill="none" stroke="#166534" stroke-width="2">
+       </path>
+      </svg>
+     </div>
+    </section>
+   </div>
+   <div class="stack lower">
+    <section class="card" id="aerator">
+     <h2 data-i18n="aerator">
+      Aerator
+     </h2>
+     <dl>
+      <dt data-i18n="mode">
+       Mode
+      </dt>
+      <dd id="mode">
+       Auto
+      </dd>
+      <dt data-i18n="outputRequest">
+       Output request
+      </dt>
+      <dd id="output">
+       Off
+      </dd>
+      <dt data-i18n="requestSource">
+       Request source
+      </dt>
+      <dd id="source">
+       Auto schedule
+      </dd>
+      <dt data-i18n="manualExpiry">
+       Manual expiry
+      </dt>
+      <dd id="expiry">
+       —
+      </dd>
+      <dt data-i18n="disconnectFeedback">
+       Disconnect feedback
+      </dt>
+      <dd data-i18n="unknown">
+       Unknown
+      </dd>
+      <dt data-i18n="motorOperation">
+       Motor operation
+      </dt>
+      <dd data-i18n="unverified">
+       Not verified
+      </dd>
+     </dl>
+     <div class="actions">
+      <button class="primary request" data-i18n="on" data-mode="on">
+       On
+      </button>
+      <button class="request" data-i18n="off" data-mode="off">
+       Off
+      </button>
+      <button class="request" data-i18n="auto" data-mode="auto">
+       Auto
+      </button>
+     </div>
+     <p class="warning" hidden="" id="permission">
+     </p>
+     <div id="command" role="status">
+      <strong id="cmdState">
+       No command sent
+      </strong>
+      <p id="cmdDetail">
+       Simulation only; no real device connected.
+      </p>
+     </div>
+    </section>
+    <section class="card" id="history">
+     <h2 data-i18n="phHistory">
+      History · pH
+     </h2>
+     <p class="muted" data-i18n="sampleHistory">
+      24-hour example (not real data)
+     </p>
+     <svg aria-label="Sample pH chart with limit band, gaps and backfilled data" class="chart" data-i18n-aria="chartLabel" role="img" viewbox="0 0 320 152">
+      <rect fill="#dcfce7" height="60" width="280" x="30" y="24">
+      </rect>
+      <g stroke="#94a3b8" stroke-dasharray="3 3">
+       <path d="M30 24H310 M30 84H310">
+       </path>
+      </g>
+      <path d="M30 10V122H310" fill="none" stroke="#64748b">
+      </path>
+      <path d="M30 38L60 41L90 50L120 46 M155 60L190 65L220 80L260 92L310 101" fill="none" stroke="#0f766e" stroke-width="2.5">
+      </path>
+      <circle cx="190" cy="65" fill="white" r="4" stroke="#0f766e" stroke-width="2">
+      </circle>
+      <g fill="#475569" font-size="10">
+       <text x="5" y="27">
+        8.5
+       </text>
+       <text x="5" y="87">
+        6.5
+       </text>
+       <text x="5" y="122">
+        5.0
+       </text>
+       <text x="30" y="142">
+        00:00
+       </text>
+       <text x="155" y="142">
+        12:00
+       </text>
+       <text x="279" y="142">
+        24:00
+       </text>
+      </g>
+     </svg>
+     <div class="chart-legend">
+      <span data-i18n="limitBand">
+       ■ Example limit band
+      </span>
+      <span data-i18n="backfilled">
+       ○ Backfilled
+      </span>
+      <span data-i18n="dataGap">
+       Gap: missing data
+      </span>
+     </div>
+     <p class="muted small" data-i18n="futureChart">
+      7/30-day ranges, parameter selection and unsynced time markers are planned.
+     </p>
+    </section>
+    <section class="card" id="manual">
+     <h2 data-i18n="manualTests">
+      Manual test results
+     </h2>
+     <dl>
+      <dt>
+       DO (mg/L)
+      </dt>
+      <dd data-i18n="noData">
+       No data
+      </dd>
+      <dt>
+       TAN (mg N/L)
+      </dt>
+      <dd data-i18n="noData">
+       No data
+      </dd>
+      <dt data-i18n="calculatedAmmonia">
+       NH₃-N (mg N/L, calculated)
+      </dt>
+      <dd data-i18n="noData">
+       No data
+      </dd>
+     </dl>
+     <p class="small muted" data-i18n="futureManual">
+      The S06 form will be designed in a later session.
+     </p>
+    </section>
+    <section class="card" id="alerts">
+     <h2 data-i18n="alerts">
+      Alerts
+     </h2>
+     <p class="warning" id="alertText">
+      ⚠ pH · Warning · 12:20
+     </p>
+     <p class="small muted" data-i18n="futureAlerts">
+      Alert details and acknowledgement: S04/S05, not yet implemented.
+     </p>
+    </section>
+   </div>
+   <nav aria-label="Prototype navigation" data-i18n-aria="navigation">
+    <a class="nav" data-i18n="overview" href="#pondStatus">
+     Overview
+    </a>
+    <a class="nav" data-i18n="alerts" href="#alerts">
+     Alerts
+    </a>
+    <a class="nav" data-i18n="manualNav" href="#manual">
+     Manual tests
+    </a>
+    <a class="nav" data-i18n="demoNav" href="#demo">
+     Try simulation
+    </a>
+   </nav>
+   <section class="card demo" id="demo">
+    <h2 data-i18n="demoTitle">
+     Interface simulation
+    </h2>
+    <label data-i18n="scenario" for="scenario">
+     Data scenario
+    </label>
+    <select id="scenario">
+     <option data-i18n="scenarioNormal" value="normal">
+      Online — sample data
+     </option>
+     <option data-i18n="scenarioOffline" value="offline">
+      Offline — stale data
+     </option>
+     <option data-i18n="phFault" value="fault">
+      pH sensor fault
+     </option>
+     <option data-i18n="noData" value="empty">
+      No data
+     </option>
+     <option data-i18n="scenarioDenied" value="denied">
+      No control permission
+     </option>
+    </select>
+    <p data-i18n="demoInstructions">
+     Select a scenario and send an aerator request. Results below are manually simulated, not responses from a device.
+    </p>
+    <label data-i18n="responseStep" for="result">
+     Simulated response step
+    </label>
+    <select id="result">
+     <option data-i18n="Delivered" value="Delivered">
+      Delivered
+     </option>
+     <option data-i18n="Done" value="Done">
+      Done
+     </option>
+     <option data-i18n="Rejected" value="Rejected">
+      Rejected
+     </option>
+     <option data-i18n="Failed" value="Failed">
+      Failed
+     </option>
+     <option data-i18n="Unconfirmed" value="Unconfirmed">
+      Unconfirmed
+     </option>
+     <option data-i18n="Expired" value="Expired">
+      Expired
+     </option>
+     <option data-i18n="Cancelled" value="Cancelled">
+      Cancelled
+     </option>
+    </select>
+    <div class="actions">
+     <button data-i18n="advance" disabled="" id="advance">
+      Apply simulated response
+     </button>
+     <button data-i18n="reset" id="reset">
+      Reset
+     </button>
+    </div>
+    <p class="small muted" id="simHint" role="status">
+    </p>
+   </section>
+   <footer class="small" data-i18n="footer">
+    Phoenix · Task 4.2 · S03 v0.3. All data, limits and command responses are simulated. No authentication, API, device or real timer. Do not use to operate a pond.
+   </footer>
+  </main>
+  <dialog id="confirm">
+   <form id="confirmForm">
+    <h2 id="confirmTitle">
+     Confirm request
+    </h2>
+    <p class="warning" data-i18n="offlineNote" hidden="" id="offlineNote">
+     Offline. The request has a 10-minute delivery expiry and may not be applied.
+    </p>
+    <fieldset id="durationBox">
+     <legend data-i18n="duration">
+      Manual control duration
+     </legend>
+     <label class="radio">
+      <input checked="" name="duration" type="radio" value="1"/>
+      <span data-i18n="oneHour">
+       1 hour
+      </span>
+     </label>
+     <label class="radio">
+      <input name="duration" type="radio" value="4"/>
+      <span data-i18n="fourHours">
+       4 hours
+      </span>
+     </label>
+     <label class="radio">
+      <input name="duration" type="radio" value="12"/>
+      <span data-i18n="twelveHours">
+       12 hours
+      </span>
+     </label>
+     <label class="radio">
+      <input name="duration" type="radio" value="24"/>
+      <span data-i18n="twentyFourHours">
+       24 hours
+      </span>
+     </label>
+    </fieldset>
+    <p data-i18n="safetyNote">
+     This is only a request; the controller may reject it for safety reasons.
+    </p>
+    <div class="actions">
+     <button data-i18n="cancel" id="cancel" type="button">
+      Cancel
+     </button>
+     <button class="primary" data-i18n="confirm" type="submit">
+      Confirm
+     </button>
+    </div>
+   </form>
+  </dialog>
+  <script src="translations.js">
+  </script>
+  <script src="script.js">
+  </script>
+ </body>
+</html>
