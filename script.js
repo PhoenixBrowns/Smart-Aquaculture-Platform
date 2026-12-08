@@ -124,7 +124,7 @@ $('cancel').onclick = () => $('confirm').close();
 
 $('confirmForm').onsubmit = event => {
     event.preventDefault();
-    if (scenario === 'denied' || scenario === 'empty' || pending) {
+    if (scenario === 'denied' || scenario === 'empty' || pending || deviceDisabled) {
         $('confirm').close();
         return;
     }
@@ -170,7 +170,7 @@ const limitKeys = ['lowCritical', 'lowWarning', 'highWarning', 'highCritical'];
 const limitIds = ['lc', 'lw', 'hw', 'hc'];
 
 function showPage(page) {
-    if (!['overview', 'login', 'alerts', 'detail', 'manual', 'settings'].includes(page)) page = 'overview';
+    if (!['overview', 'login', 'alerts', 'detail', 'manual', 'settings', 'farm', 'device', 'calibration', 'notifications', 'account', 'help', 'more'].includes(page)) page = 'overview';
     currentPage = page;
     document.querySelectorAll('[data-view]').forEach(el => {
         el.hidden = el.dataset.view !== page;
@@ -284,3 +284,117 @@ setLanguage = function (nextLanguage) {
     renderPages();
 };
 showPage(location.hash.slice(1) || 'overview');
+
+// Day 4: device and account workflows. All actions are local simulations.
+let deviceDisabled = false;
+let deviceAction = null;
+let deviceMessage = null;
+const events = [{type:'device', key:'eventConnected'}];
+let calibration = null;
+let calibrationMessage = null;
+let calibrationAccepted = false;
+let channel = 'none';
+let failedDeliveries = 0;
+let notificationMessage = null;
+let notificationPreferences = null;
+let accountMessage = null;
+
+function renderNewScreens() {
+    const connected = !deviceDisabled && !['offline','empty'].includes(scenario);
+    $('farmPond').textContent = savedPond || t('pondName');
+    $('farmStatus').textContent = $('overall').textContent;
+    $('farmValues').textContent = readings.map(r => $(r.id).querySelector('.number').textContent + ($(r.id).querySelector('.unit').hidden ? '' : ' ' + $(r.id).querySelector('.unit').textContent.trim())).join(' · ');
+    $('farmAge').textContent = $('updated').textContent;
+    $('farmOutput').textContent = t('farmRequest',{output:$('output').textContent,feedback:t('unknown')});
+    $('farmAlerts').textContent = t('farmCounts',{count:acknowledgedAt || scenario === 'empty' ? 0 : 1});
+    $('devStatus').textContent = t(deviceDisabled ? 'disabledDevice' : connected ? 'online' : scenario === 'empty' ? 'noData' : 'offline');
+    $('devSeen').textContent = t(scenario === 'empty' ? 'noReading' : connected ? 'ageFresh' : 'ageStale');
+    $('devMode').textContent = connected ? $('mode').textContent : t('unknown');
+    $('devFw').textContent = 'demo 0.1'; $('devHw').textContent = 'demo 1.0';
+    $('devSignal').textContent = connected ? '−58 dBm' : '—';
+    $('devBuffer').textContent = connected ? '0' : '—';
+    $('devClock').textContent = t(connected ? 'yes' : 'unknown');
+    $('devSupply').textContent = connected ? t('demoSupply') : '—';
+    $('devCal').textContent = calibrationAccepted ? 'CAL-DEMO-02' : t('demoCalAge');
+    $('restartDevice').disabled = !connected || scenario === 'denied';
+    $('disableDevice').disabled = scenario === 'denied' || scenario === 'empty' || !!pending;
+    $('disableDevice').textContent = t(deviceDisabled ? 'enableDevice' : 'disableDevice');
+    $('deviceMessage').textContent = deviceMessage ? t(deviceMessage) : '';
+    $('deviceConfirmTitle').textContent = t(deviceAction === 'restart' ? 'restartDevice' : deviceDisabled ? 'enableDevice' : 'disableDevice');
+    $('eventsList').replaceChildren();
+    events.slice(-50).reverse().filter(e => $('eventType').value === 'all' || e.type === $('eventType').value).forEach(e => {
+        const li = document.createElement('li'); li.textContent = t(e.key); $('eventsList').append(li);
+    });
+    if (deviceDisabled) {
+        document.querySelectorAll('.request').forEach(b=>b.disabled=true);
+        $('permission').hidden=false; $('permission').textContent=t('disabledNotice');
+    }
+    renderCalibration();
+    $('notifyState').textContent = t(channel === 'none' ? 'notLinked' : channel === 'pending' ? 'linkedPending' : 'linkedVerified');
+    $('linkChannel').disabled = channel !== 'none'; $('verifyChannel').disabled = channel !== 'pending'; $('unlinkChannel').disabled = channel === 'none';
+    $('testSuccess').disabled = $('testFailure').disabled = channel !== 'verified';
+    $('notifyMessage').textContent = notificationMessage ? t(notificationMessage.key, notificationMessage.values) : '';
+    $('notifyWarning').textContent = failedDeliveries >= 3 ? t('deliveryWarning') : '';
+    $('accountLang').value = language;
+    $('accountMessage').textContent = accountMessage ? t(accountMessage) : '';
+}
+function renderCalibration() {
+    const active = !!calibration;
+    const review = active && calibration.points.length === 2;
+    const progress = $('calProgress').value;
+    const online = !deviceDisabled && !['offline','empty','denied'].includes(scenario) && progress !== 'offline';
+    $('calStart').disabled = active || !online;
+    ['calChannel','refOne','refTwo'].forEach(id=>$(id).disabled=active);
+    $('calLive').hidden = !active;
+    $('calReview').hidden = !review;
+    $('calPoint').textContent = active ? `${Math.min(calibration.points.length+1,2)}/2` : '—';
+    const sample = active ? calibration.refs[Math.min(calibration.points.length,1)] : null;
+    $('calRaw').textContent = online && sample !== null ? String(sample + 0.1) : '—';
+    $('calCorrected').textContent = online && sample !== null ? String(sample) : '—';
+    $('calStability').textContent = t(!online ? 'offline' : progress === 'unstable' ? 'unstable' : 'stableOnly');
+    $('calAge').textContent = !online ? '—' : progress === 'stale' ? '20 s' : '5 s';
+    $('capturePoint').disabled = !active || review || !online || progress !== 'stable';
+    $('acceptCal').disabled = !review || !online;
+    $('calMessage').textContent = active && !online ? t('calDisconnected') : calibrationMessage ? t(calibrationMessage) : '';
+}
+$('eventType').onchange = renderNewScreens;
+$('restartDevice').onclick = () => { deviceAction='restart'; renderNewScreens(); $('deviceDialog').showModal(); };
+$('disableDevice').onclick = () => { deviceAction='disable'; renderNewScreens(); $('deviceDialog').showModal(); };
+$('cancelDevice').onclick = () => $('deviceDialog').close();
+$('confirmDevice').onclick = () => {
+    if (deviceAction === 'restart') deviceMessage='restartQueued';
+    else { deviceDisabled=!deviceDisabled; deviceMessage=deviceDisabled?'disabledNotice':'enabledNotice'; }
+    events.push({type:'device',key:deviceMessage}); $('deviceDialog').close(); renderScenario(); renderNewScreens();
+};
+$('calChannel').onchange = () => { const ph=$('calChannel').value==='ph'; $('refOne').value=ph?7:0; $('refTwo').value=ph?4:100; };
+$('calForm').onsubmit = e => {
+    e.preventDefault(); if ($('calStart').disabled) return;
+    const refs=[Number($('refOne').value),Number($('refTwo').value)];
+    const ph=$('calChannel').value==='ph';
+    if (refs[0]===refs[1] || refs.some(v=>v<(ph?4:0)||v>(ph?10:100))) { calibrationMessage='badReferences'; renderCalibration(); return; }
+    calibration={refs,points:[]}; calibrationMessage='calActive'; $('calProgress').value='unstable'; renderCalibration();
+};
+$('calProgress').onchange=renderCalibration;
+$('capturePoint').onclick=()=>{ if ($('capturePoint').disabled) return; calibration.points.push(calibration.refs[calibration.points.length]); $('calProgress').value='unstable'; calibrationMessage=calibration.points.length===1?'calCaptured':null; renderCalibration(); };
+function endCalibration(accept) {
+    if (!calibration || (accept && $('acceptCal').disabled)) return;
+    calibration=null; if(accept) calibrationAccepted=true;
+    calibrationMessage=accept?'calAccepted':'calCancelled'; events.push({type:'cal',key:calibrationMessage}); $('calProgress').value='unstable'; renderNewScreens();
+}
+$('acceptCal').onclick=()=>endCalibration(true); $('discardCal').onclick=()=>endCalibration(false); $('cancelCal').onclick=()=>endCalibration(false);
+$('linkChannel').onclick=()=>{channel='pending';failedDeliveries=0;notificationMessage=null;renderNewScreens();};
+$('verifyChannel').onclick=()=>{channel='verified';renderNewScreens();};
+$('unlinkChannel').onclick=()=>{channel='none';failedDeliveries=0;notificationMessage=null;renderNewScreens();};
+$('notifyForm').onsubmit=e=>{e.preventDefault();notificationPreferences={severity:$('notifySeverity').value,quietFrom:$('quietFrom').value,quietTo:$('quietTo').value,language:$('notifyLang').value};notificationMessage={key:'prefsSaved'};renderNewScreens();};
+$('testSuccess').onclick=()=>{if(channel!=='verified')return;failedDeliveries=0;notificationMessage={key:'testDelivered'};renderNewScreens();};
+$('testFailure').onclick=()=>{if(channel!=='verified')return;failedDeliveries++;notificationMessage={key:'testFailed',values:{count:failedDeliveries}};renderNewScreens();};
+$('accountForm').onsubmit=e=>{e.preventDefault();accountMessage='prefsSaved';setLanguage($('accountLang').value);};
+$('demoLogout').onclick=()=>navigate('login');
+const day3RenderPages=renderPages;
+renderPages=function(){day3RenderPages();renderNewScreens();};
+const day3Scenario=renderScenario;
+renderScenario=function(){day3Scenario();renderNewScreens();};
+$('scenario').onchange=renderScenario;
+const day3Command=renderCommand;
+renderCommand=function(){day3Command();renderNewScreens();};
+renderPages();

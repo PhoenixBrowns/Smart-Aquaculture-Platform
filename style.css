@@ -93,3 +93,252 @@ header {
 .good {
     color:var(--good)
 }
+
+.warning {
+    color:var(--warn)
+}
+
+.critical {
+    color:var(--bad)
+}
+
+.unknown {
+    color:var(--muted)
+}
+
+.reading {
+    display:grid;
+    grid-template-columns:1fr auto;
+    align-items:center;
+    gap:4px 8px;
+    padding:12px
+}
+
+.reading h2 {
+    font-size:16px;
+    margin:0
+}
+
+.value {
+    font-size:26px;
+    line-height:1.15;
+    font-weight:bold;
+    white-space:nowrap;
+    text-align:right
+}
+
+.unit {
+    font-size:16px;
+    font-weight:normal
+}
+
+.spark {
+    width:66px;
+    height:20px;
+    display:block;
+    margin:4px 0 0 auto
+}
+
+.reading .meta {
+    font-size:16px;
+    color:var(--muted)
+}
+
+.reading .state {
+    font-size:16px;
+    font-weight:bold
+}
+
+.actions {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:12px
+}
+
+.actions>* {
+    flex:1
+}
+
+button,select,a.nav {
+    font:inherit;
+    min-height:44px;
+    border:1px solid #64748b;
+    border-radius:8px;
+    padding:8px 12px;
+    background:white;
+    color:var(--text);
+    cursor:pointer
+}
+
+button.primary {
+    background:var(--primary);
+    color:white;
+    border-color:var(--primary);
+    font-weight:bold
+}
+
+button[disabled] {
+    opacity:.55;
+    cursor:not-allowed
+}
+
+button:focus-visible,select:focus-visible,a:focus-visible {
+    outline:3px solid #0f766e;
+    outline-offset:2px
+}
+
+dl {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:0
+}
+
+dt {
+    color:var(--muted)
+}
+
+dd {
+    margin:0;
+    text-align:right;
+    overflow-wrap:anywhere
+}
+
+#command {
+    background:#f1f5f9;
+    border-radius:8px;
+    padding:12px;
+    margin-top:12px
+}
+
+.chart {
+    width:100%;
+    height:auto;
+    display:block;
+    margin:12px 0
+}
+
+.chart-legend {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    font-size:14px;
+    color:var(--muted)
+}
+
+nav {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px
+}
+
+a.nav {
+    text-align:center;
+    text-decoration:none;
+    display:grid;
+    place-items:center
+}
+
+footer {
+    margin:12px 0;
+    color:var(--muted)
+}
+
+.demo {
+    border:1px dashed #64748b;
+    background:#fff
+}
+
+label {
+    display:block;
+    font-weight:bold;
+    margin-bottom:6px
+}
+
+select {
+    width:100%
+}
+
+.demo p {
+    margin:8px 0
+}
+
+dialog {
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px;
+    width:min(400px,calc(100% - 24px));
+    color:var(--text)
+}
+
+dialog::backdrop {
+    background:#0f172a88
+}
+
+dialog p {
+    margin:12px 0
+}
+
+.radio {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    min-height:44px;
+    font-weight:normal
+}
+
+.radio input {
+    width:20px;
+    height:20px;
+    accent-color:var(--primary)
+}
+
+[hidden] {
+    display:none!important
+}
+
+@media(min-width:760px) {
+    main {
+    padding:24px
+}
+
+.readings {
+    grid-template-columns:repeat(3,minmax(0,1fr))
+}
+
+.reading {
+    grid-template-columns:1fr
+}
+
+.value {
+    text-align:left
+}
+
+.spark {
+    margin-left:0
+}
+
+.lower {
+    grid-template-columns:1fr 1fr;
+    align-items:start
+}
+
+nav {
+    grid-template-columns:repeat(4,1fr)
+}
+
+
+}
+
+
+
+/* Day 3: shared form components and screen navigation */
+input:not([type=radio]), textarea {
+    width: 100%; min-width: 0; min-height: 44px; padding: 10px;
+    border: 1px solid #64748b; border-radius: 8px; font: inherit;
+    color: var(--text); background: white;
+}
+[data-view] { min-width: 0; }
+[data-view] form label { margin-bottom: 0; }
+nav a[aria-current=page] { background: var(--primary); color: white; }
