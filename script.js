@@ -157,3 +157,130 @@ $('advance').onclick = () => {
 $('scenario').onchange = renderScenario;
 $('reset').onclick = () => location.reload();
 setLanguage(language);
+
+// Day 3: navigation and in-memory mock workflows.
+let currentPage = 'overview';
+let acknowledgedAt = null;
+const samples = {};
+let manualStatus = null;
+let settingsStatus = null;
+let savedPond = '';
+let savedSettings = null;
+const limitKeys = ['lowCritical', 'lowWarning', 'highWarning', 'highCritical'];
+const limitIds = ['lc', 'lw', 'hw', 'hc'];
+
+function showPage(page) {
+    if (!['overview', 'login', 'alerts', 'detail', 'manual', 'settings'].includes(page)) page = 'overview';
+    currentPage = page;
+    document.querySelectorAll('[data-view]').forEach(el => {
+        el.hidden = el.dataset.view !== page;
+    });
+    document.querySelectorAll('nav [data-page]').forEach(el => {
+        if (el.dataset.page === page) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+    });
+    renderPages();
+    window.scrollTo(0, 0);
+}
+function navigate(page) {
+    if (location.hash === '#' + page) showPage(page);
+    else location.hash = page;
+}
+window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+document.querySelectorAll('[data-page]').forEach(el => {
+    el.addEventListener('click', event => {
+        event.preventDefault();
+        navigate(el.dataset.page);
+    });
+});
+$('loginForm').addEventListener('submit', event => {
+    event.preventDefault();
+    event.target.reset();
+    navigate('overview'); // Mock navigation only; not an authentication check.
+});
+
+function renderPages() {
+    const ack = acknowledgedAt !== null;
+    const filter = $('alertFilter').value;
+    const visible = filter === (ack ? 'ack' : 'open');
+    $('alertListText').textContent = visible ? t('phAlert') : t('noAlertData');
+    $('viewAlert').hidden = !visible;
+    $('detailStatus').textContent = t(ack ? 'ackStatus' : 'openStatus');
+    $('ackTime').textContent = ack ? acknowledgedAt.toLocaleString(language === 'vi' ? 'vi-VN' : 'en-GB') : '—';
+    $('ack').disabled = ack;
+    $('lastDO').textContent = samples.do ? String(samples.do.value) : t('noData');
+    $('lastTAN').textContent = samples.tan ? String(samples.tan.value) : t('noData');
+    $('lastNH3').textContent = samples.tan ? samples.tan.nh3.toFixed(3) : t('noData');
+    $('manualMessage').textContent = manualStatus ? t(manualStatus) : '';
+    $('settingsMessage').textContent = settingsStatus ? t(settingsStatus.key, settingsStatus.values ? {field:t(settingsStatus.values.field)} : {}) : '';
+    if (savedPond) document.querySelector('h1[data-i18n="pondName"]').textContent = savedPond;
+}
+$('alertFilter').onchange = renderPages;
+$('ack').onclick = () => { acknowledgedAt = new Date(); $('alertFilter').value = 'ack'; renderPages(); };
+
+function localDateTime(date) {
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+$('sampleTime').value = localDateTime(new Date());
+function calculateNH3(tan, temp, ph) {
+    const pKa = 0.09018 + 2729.92 / (temp + 273.15);
+    return tan / (1 + 10 ** (pKa - ph));
+}
+function updateManual() {
+    const tan = $('testKind').value === 'tan';
+    $('tanFields').hidden = !tan;
+    $('testTemp').required = tan;
+    $('testPh').required = tan;
+    $('testValue').max = tan ? '10' : '20';
+    const fields = ['testValue', 'testTemp', 'testPh'].map($);
+    $('nhPreview').textContent = tan && fields.every(el => el.value !== '' && el.checkValidity())
+        ? calculateNH3(...fields.map(el => Number(el.value))).toFixed(3) : '—';
+}
+$('manualForm').addEventListener('input', updateManual);
+$('manualForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const when = new Date($('sampleTime').value).getTime();
+    if (!Number.isFinite(when) || when > Date.now() || Date.now() - when > 86400000) {
+        manualStatus = 'badTime'; renderPages(); return;
+    }
+    const kind = $('testKind').value;
+    const sample = {value:Number($('testValue').value), time:when, method:$('testMethod').value, note:$('testNote').value};
+    if (kind === 'tan') {
+        sample.temperature = Number($('testTemp').value);
+        sample.ph = Number($('testPh').value);
+        sample.nh3 = calculateNH3(sample.value, sample.temperature, sample.ph);
+    }
+    samples[kind] = sample;
+    manualStatus = 'sampleSaved'; renderPages();
+});
+updateManual();
+$('resetPreset').onclick = () => {
+    [6.5, 6.8, 8.2, 8.5].forEach((value, i) => $(limitIds[i]).value = value);
+    $('hyst').value = 0.1;
+    settingsStatus = null; renderPages();
+};
+$('settingsForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const values = limitIds.map(id => Number($(id).value));
+    const invalid = values.findIndex((value, i) => i > 0 && value <= values[i-1]);
+    if (invalid !== -1) {
+        settingsStatus = {key:'badLimit', values:{field:limitKeys[invalid]}};
+        renderPages(); $(limitIds[invalid]).focus(); return;
+    }
+    $('settingsChanges').textContent = `${$('pondInput').value} · pH: ${values.join(' / ')} · ${t('hysteresis')}: ${$('hyst').value}`;
+    $('settingsConfirm').showModal();
+});
+$('cancelSettings').onclick = () => $('settingsConfirm').close();
+$('applySettings').onclick = () => {
+    savedPond = $('pondInput').value;
+    savedSettings = {name:savedPond, volume:$('pondVolume').value, note:$('pondNote').value, limits:limitIds.map(id => Number($(id).value)), hysteresis:Number($('hyst').value)};
+    settingsStatus = {key:'settingsSaved'};
+    $('settingsConfirm').close(); renderPages();
+};
+// Re-render dynamic page text whenever language changes.
+const translateDashboard = setLanguage;
+setLanguage = function (nextLanguage) {
+    translateDashboard(nextLanguage);
+    renderPages();
+};
+showPage(location.hash.slice(1) || 'overview');
