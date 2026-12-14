@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#python environment
+.venv/
+__pycache__/
+*.pyc
+
+#local databases
+*.db
+*.db-wal
+*.db-shm
+
+#private configurationp
+.env
+.env.*
+!.env.example
