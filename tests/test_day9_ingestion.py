@@ -104,7 +104,7 @@ class TestIngestion(unittest.TestCase):
         self.assertEqual(self.count(),2)
 
     def test_migration_repeatable(self):
-        self.assertEqual(self.count('schema_migrations'),1)
+        self.assertEqual(self.count('schema_migrations'),2)
 
     def test_oversize(self):
         self.payload['padding']='a'*65536

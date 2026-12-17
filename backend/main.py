@@ -1,10 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from backend.device_api import router
-
-app = FastAPI(title="Aqua Monitor - local development", version="0.2.0")
-app.include_router(router)
+app = FastAPI(title="Aqua Monitor - local development", version="0.3.0")
 
 
 class DemoReading(BaseModel):
@@ -25,5 +22,12 @@ def demo_reading():
 
 @app.post("/demo/reading")
 def preview_reading(reading: DemoReading):
-    # validate and echo only; no storage or control
+    #validate and echo only; no storage or control
     return {"preview": reading.model_dump(), "stored": False, "simulated": True}
+
+
+from backend.device_api import router
+app.include_router(router)
+
+from backend.sync_api import router as sync_router
+app.include_router(sync_router)

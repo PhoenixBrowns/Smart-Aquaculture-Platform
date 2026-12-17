@@ -35,20 +35,27 @@ def connect(path=None):
 
 
 def migrate(path=None):
-    """apply migration 001 once, transactionally"""
+    """apply each numbered migration once, transactionally"""
+    migrations = [(1, '001_initial.sql'), (2, '002_device_sync.sql')]
     with connect(path) as db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)')
-        if db.execute('SELECT 1 FROM schema_migrations WHERE version=1').fetchone():
-            return
-        sql = (Path(__file__).parent / 'migrations' / '001_initial.sql').read_text(encoding='utf-8')
-        #execute statements individually to keep the transaction open
-        statement = ''
-        for line in sql.splitlines(keepends=True):
-            statement += line
-            if sqlite3.complete_statement(statement):
-                db.execute(statement)
-                statement = ''
-        if statement.strip():
-            raise RuntimeError('Incomplete migration statement')
-        db.execute('INSERT INTO schema_migrations VALUES (1, ?)', (utc_now(),))
+        for version, filename in migrations:
+            if db.execute('SELECT 1 FROM schema_migrations WHERE version=?', (version,)).fetchone():
+                continue
+            sql = (Path(__file__).parent / 'migrations' / filename).read_text(encoding='utf-8')
+            #execute statements individually to keep the transaction open
+            statement = ''
+            for line in sql.splitlines(keepends=True):
+                statement += line
+                if sqlite3.complete_statement(statement):
+                    db.execute(statement)
+                    statement = ''
+            if statement.strip():
+                raise RuntimeError('Incomplete migration statement')
+            db.execute('INSERT INTO schema_migrations VALUES (?, ?)', (version, utc_now()))
+
+
+if __name__ == '__main__':
+    migrate()
+    print('Database migrations applied.')

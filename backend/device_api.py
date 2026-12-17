@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import math
 import re
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Header, Request
@@ -60,32 +61,56 @@ def validate_reading(r, now):
     return None
 
 
-@router.post('/v1/device/readings')
-async def upload_readings(request: Request, authorization: str | None = Header(default=None)):
-    #local-only milestone: tls and gzip are not implemented here
+def authenticate_device(authorization):
+    """identify an active device and record contact before parsing its body"""
     if not authorization or not authorization.startswith('Bearer '):
         return error(401,'unauthorized','Missing or invalid device credential')
     token = authorization[7:]
     if not token or len(token) > 512:
         return error(401,'unauthorized','Missing or invalid device credential')
-    #authenticate before decoding a batch; repeat inside the write transaction
     with connect() as db:
+        db.execute('BEGIN IMMEDIATE')
         device = db.execute('SELECT * FROM devices WHERE token_hash=?', (token_hash(token),)).fetchone()
-    if device is None:
-        return error(401,'unauthorized','Missing or invalid device credential')
-    if device['status'] != 'active':
-        return error(403,'forbidden','Device disabled')
+        if device is None:
+            return error(401,'unauthorized','Missing or invalid device credential')
+        if device['status'] != 'active':
+            return error(403,'forbidden','Device disabled')
+        db.execute('UPDATE devices SET last_seen_at=? WHERE id=?', (utc_now(),device['id']))
+        return device
+
+
+def finite_float(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("Non-finite number")
+    return value
+
+
+async def read_device_json(request):
+    """read bounded, uncompressed JSON shared by device endpoints"""
     if request.headers.get('content-type','').split(';')[0].strip().lower() != 'application/json' or request.headers.get('content-encoding','identity') != 'identity':
         return error(415,'unsupported_media','Expected uncompressed JSON')
     body = bytearray()
     async for chunk in request.stream():
-        body.extend(chunk)
-        if len(body)>65536:
+        if len(body)+len(chunk)>65536:
             return error(413,'too_large','Request exceeds 64 KiB')
+        body.extend(chunk)
     try:
-        raw = json.loads(body.decode("utf-8"), parse_constant=lambda s: (_ for _ in ()).throw(ValueError(s)))
-    except (ValueError, UnicodeError):
+        return json.loads(body.decode("utf-8"), parse_float=finite_float, parse_constant=lambda s: (_ for _ in ()).throw(ValueError(s)))
+    except (ValueError, UnicodeError, RecursionError):
         return error(400,'invalid_json','Invalid JSON')
+
+
+@router.post('/v1/device/readings')
+async def upload_readings(request: Request, authorization: str | None = Header(default=None)):
+    #local-only milestone: tls and gzip are not implemented here
+    device = authenticate_device(authorization)
+    if isinstance(device, JSONResponse):
+        return device
+    token = authorization[7:]
+    raw = await read_device_json(request)
+    if isinstance(raw, JSONResponse):
+        return raw
     try:
         batch = Batch.model_validate(raw)
     except ValidationError:
@@ -102,7 +127,6 @@ async def upload_readings(request: Request, authorization: str | None = Header(d
             return error(401,'unauthorized','Invalid device credential')
         if d['status'] != 'active':
             return error(403,'forbidden','Device disabled')
-        db.execute('UPDATE devices SET last_seen_at=? WHERE id=?', (stamp,d['id']))
         for item in batch.readings:
             try:
                 r = Reading.model_validate(item)
