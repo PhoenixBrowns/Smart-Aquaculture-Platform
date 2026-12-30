@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Aqua Monitor - local development", version="0.3.0")
+app = FastAPI(title="Aqua Monitor - local development", version="0.4.0")
 
 
 class DemoReading(BaseModel):
@@ -31,3 +31,6 @@ app.include_router(router)
 
 from backend.sync_api import router as sync_router
 app.include_router(sync_router)
+
+from backend.command_api import router as command_router
+app.include_router(command_router)

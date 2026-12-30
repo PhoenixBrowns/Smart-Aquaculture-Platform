@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from backend.database import connect, utc_now
 from backend.device_api import authenticate_device, read_device_json, token_hash, error
 from backend.sync_models import SyncRequest
+from backend.commands import deliver_commands
 
 router = APIRouter()
 
@@ -55,6 +56,8 @@ async def sync(request: Request, authorization: str | None = Header(default=None
         if payload.mode == 'calibration' or (progress and progress.state not in ('complete','cancelled')):
             poll = 5
 
-    #state and settings lookup have committed; no commands are queued in day 10
+        commands = deliver_commands(db, device['id'])
+
+    #state and command delivery are committed before the response
     return {'server_time':utc_now(), 'next_poll_s':poll, 'settings':settings,
-            'commands':[], 'firmware':None}
+            'commands':commands, 'firmware':None}
