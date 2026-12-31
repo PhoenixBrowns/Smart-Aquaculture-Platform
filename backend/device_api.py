@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from backend.database import connect, utc_now
 from backend.models import Batch, Reading
+from backend.time_anchors import estimate_time
 
 router = APIRouter()
 RANGES = {'temp_c':(-5,60), 'ph':(0,14), 'turb_pct':(0,100),
@@ -138,12 +139,17 @@ async def upload_readings(request: Request, authorization: str | None = Header(d
                 results.append(reject(item,*problem))
                 continue
             identity = {'boot_id':r.boot_id,'seq':r.seq}
+            ts, source = r.ts, 'device' if r.ts else 'unknown'
+            if ts is None:
+                ts = estimate_time(db, d['id'], r.boot_id, r.uptime_s, stamp)
+                if ts is not None:
+                    source = 'estimated'
             cur = db.execute('''INSERT INTO readings
                 (device_id,pond_id,boot_id,seq,ts,ts_source,received_at,interval_s,uptime_s,
                  values_json,status_json,cal_id,cal_overdue_json,outputs_json,flags_json,created_at)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT(device_id,boot_id,seq) DO NOTHING''',
-                (d['id'],d['pond_id'],r.boot_id,r.seq,r.ts,'device' if r.ts else 'unknown',stamp,
+                (d['id'],d['pond_id'],r.boot_id,r.seq,ts,source,stamp,
                  r.interval_s,r.uptime_s,json.dumps(r.values),json.dumps(r.status),r.cal_id,
                  json.dumps(r.cal_overdue),json.dumps([x.model_dump() for x in r.outputs]),json.dumps(r.flags),stamp))
             if cur.rowcount == 1:

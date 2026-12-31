@@ -36,7 +36,7 @@ def connect(path=None):
 
 def migrate(path=None):
     """apply each numbered migration once, transactionally"""
-    migrations = [(1, '001_initial.sql'), (2, '002_device_sync.sql'), (3, '003_commands.sql')]
+    migrations = [(1, '001_initial.sql'), (2, '002_device_sync.sql'), (3, '003_commands.sql'), (4, '004_device_events.sql')]
     with connect(path) as db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)')

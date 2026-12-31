@@ -7,6 +7,7 @@ from backend.database import connect, utc_now
 from backend.device_api import authenticate_device, read_device_json, token_hash, error
 from backend.sync_models import SyncRequest
 from backend.commands import deliver_commands
+from backend.time_anchors import save_anchor
 
 router = APIRouter()
 
@@ -55,6 +56,9 @@ async def sync(request: Request, authorization: str | None = Header(default=None
         progress = payload.calibration_progress
         if payload.mode == 'calibration' or (progress and progress.state not in ('complete','cancelled')):
             poll = 5
+
+        if payload.time_anchor is not None:
+            save_anchor(db, device['id'], payload.time_anchor, payload.uptime_s)
 
         commands = deliver_commands(db, device['id'])
 
