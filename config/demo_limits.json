@@ -1,0 +1,10 @@
+{
+  "name": "Example generic warm-water freshwater fish (unreviewed)",
+  "source": "Team 10 specification v4.0, section 4.1.1.2 (development/test only)",
+  "review_status": "unreviewed",
+  "limits": {
+    "temp_c": {"low_crit":22.0,"low_warn":24.0,"high_warn":30.0,"high_crit":32.0,"hysteresis":0.5},
+    "ph": {"low_crit":6.5,"low_warn":6.8,"high_warn":8.2,"high_crit":8.5,"hysteresis":0.1},
+    "do_mgl": {"low_crit":3.0,"low_warn":5.0,"high_warn":null,"high_crit":null,"hysteresis":0.3}
+  }
+}
