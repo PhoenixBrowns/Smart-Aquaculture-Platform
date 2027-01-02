@@ -201,7 +201,7 @@ class TestUpgrade(unittest.TestCase):
             migrate(path)
             migrate(path)
             with connect(path) as db:
-                self.assertEqual(db.execute('SELECT COUNT(*) FROM schema_migrations').fetchone()[0],5)
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM schema_migrations').fetchone()[0],6)
                 self.assertEqual(db.execute('SELECT token_hash FROM devices').fetchone()[0],'old-hash')
                 self.assertEqual(db.execute('SELECT values_json FROM readings').fetchone()[0],'{"ph":7.2}')
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM device_sync_state').fetchone()[0],0)

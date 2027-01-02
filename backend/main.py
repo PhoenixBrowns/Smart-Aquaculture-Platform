@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Aqua Monitor - local development", version="0.6.0")
+app = FastAPI(title="Aqua Monitor - local development", version="0.7.0")
 
 
 class DemoReading(BaseModel):

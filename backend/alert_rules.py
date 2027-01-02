@@ -4,6 +4,7 @@ from datetime import timedelta
 from decimal import Decimal
 from uuid import uuid4
 from backend.time_anchors import parse_utc
+from backend.notifications import alert_row, cancel_queued, enqueue, SEVERITY
 
 FAULT={'fault_range','fault_disconnected','fault_no_response','fault_stuck'}
 VALID={'ok','suspect_stuck','compensation_unavailable'}
@@ -54,18 +55,34 @@ def history(db,alert_id,at,recorded_at,old_state,new_state,severity,detail,evide
 def raise_or_escalate(db,r,parameter,kind,late,severity,evidence,recorded_at):
     alert=active_alert(db,r,parameter,kind,late)
     if alert is None:
+        previous=db.execute('''SELECT * FROM alerts WHERE pond_id=? AND device_id=? AND parameter=?
+                               AND type=? AND detected_late=? AND state='cleared' AND cleared_at<=?
+                               ORDER BY cleared_at DESC,id DESC LIMIT 1''',
+                            (r['pond_id'],r['device_id'],parameter,kind,late,r['ts'])).fetchone()
+        if previous and parse_utc(r['ts'])-parse_utc(previous['cleared_at'])<=timedelta(minutes=10):
+            aid=previous['id']
+            db.execute('''UPDATE alerts SET state='open',severity=?,cleared_at=NULL,
+                               acknowledged_at=NULL,acknowledged_by=NULL,reopen_count=reopen_count+1,
+                               trigger_readings_json=? WHERE id=?''',(severity,json.dumps(evidence),aid))
+            history(db,aid,r['ts'],recorded_at,'cleared','open',severity,'reopened',evidence)
+            cancel_queued(db,aid,recorded_at,'reopened',recovery=True)
+            enqueue(db,alert_row(db,aid),'reopened',recorded_at,force=SEVERITY[severity]>SEVERITY[previous['severity']])
+            return 'reopened_'+severity
         aid=str(uuid4())
         db.execute('''INSERT INTO alerts
                     (id,pond_id,device_id,type,parameter,severity,state,raised_at,detected_late,trigger_readings_json)
                     VALUES (?,?,?,?,?,?,'open',?,?,?)''',
                    (aid,r['pond_id'],r['device_id'],kind,parameter,severity,r['ts'],late,json.dumps(evidence)))
         history(db,aid,r['ts'],recorded_at,None,'open',severity,'raised',evidence)
+        enqueue(db,alert_row(db,aid),'raised',recorded_at,force=True)
         return 'raised_'+severity
     if alert['severity']=='warning' and severity=='critical':
         db.execute('''UPDATE alerts SET severity='critical',state='open',acknowledged_at=NULL,
                       acknowledged_by=NULL,trigger_readings_json=? WHERE id=?''',
                    (json.dumps(evidence),alert['id']))
         history(db,alert['id'],r['ts'],recorded_at,alert['state'],'open','critical','escalated',evidence)
+        cancel_queued(db,alert['id'],recorded_at,'severity increased')
+        enqueue(db,alert_row(db,alert['id']),'escalated',recorded_at,force=True)
         return 'escalated_critical'
     return None
 
@@ -73,6 +90,8 @@ def raise_or_escalate(db,r,parameter,kind,late,severity,evidence,recorded_at):
 def clear(db,alert,r,evidence,recorded_at):
     db.execute("UPDATE alerts SET state='cleared',cleared_at=? WHERE id=?",(r['ts'],alert['id']))
     history(db,alert['id'],r['ts'],recorded_at,alert['state'],'cleared',alert['severity'],'cleared',evidence)
+    cancel_queued(db,alert['id'],recorded_at,'alert cleared')
+    enqueue(db,alert_row(db,alert['id']),'recovery',recorded_at,force=True)
 
 
 def evaluate_channel(db,r,key,value,status,recorded_at):
@@ -132,6 +151,7 @@ def evaluate_channel(db,r,key,value,status,recorded_at):
                     db.execute("UPDATE alerts SET severity='warning' WHERE id=?",(alert['id'],))
                     history(db,alert['id'],r['ts'],recorded_at,alert['state'],alert['state'],
                             'warning','downgraded',streaks['critical_recovery'])
+                    cancel_queued(db,alert['id'],recorded_at,'severity decreased')
                     actions.append('limit_breach:downgraded_warning')
             elif alert['severity']=='warning' and len(streaks['warning_recovery'])==3:
                 clear(db,alert,r,streaks['warning_recovery'],recorded_at)
